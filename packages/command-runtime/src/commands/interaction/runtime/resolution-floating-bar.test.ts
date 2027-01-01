@@ -108,18 +108,35 @@ test('a row with no point clear of the floating bar is pressed at its center wit
   });
 });
 
-test('a disabled row beside the floating bar is pressed with the disabled warning only', async () => {
-  const tree = listTree({ ...ROW, y: 776, height: 20 }, FLOATING_SEARCH).map((node) =>
-    node.label === 'General' ? { ...node, enabled: false, hittable: false } : node,
-  );
-  const { device, taps } = pressDevice(runnerSnapshot(tree));
-  const result = await device.interactions.press(selector('label="General"'), {
-    session: 'default',
-  });
-  assert.deepEqual(taps, [{ x: 201, y: 786 }]);
-  assert.equal(result.warningReason, 'target_disabled');
-  assert.equal(result.warning, undefined);
-});
+test.each([
+  { screen: 'stays', after: 'General', warningReason: 'target_disabled' },
+  { screen: 'changes', after: 'Search results', warningReason: BESIDE_BAR },
+])(
+  'a disabled row beside the floating bar answers $warningReason when the screen $screen',
+  async ({ after, warningReason }) => {
+    const tree = (label: string) =>
+      runnerSnapshot(
+        listTree({ ...ROW, y: 776, height: 20 }, FLOATING_SEARCH).map((node) =>
+          node.label === 'General' ? { ...node, label, enabled: false, hittable: false } : node,
+        ),
+      );
+    let captures = 0;
+    const { device, taps } = pressDevice(tree('General'), {
+      captureSnapshot: async () => {
+        captures += 1;
+        return { snapshot: makeSnapshotState(tree(captures === 1 ? 'General' : after)) };
+      },
+    });
+    const result = await device.interactions.press(selector('label="General"'), {
+      session: 'default',
+      verify: true,
+    });
+    assert.deepEqual(taps, [{ x: 201, y: 786 }]);
+    assert.equal(result.evidence?.changedFromBefore, after !== 'General');
+    assert.equal(result.warningReason, warningReason);
+    assert.equal(result.warning !== undefined, warningReason === BESIDE_BAR);
+  },
+);
 
 test.each([
   { name: 'inside the row', child: { x: 181, y: 756, width: 40, height: 12 } },

@@ -133,19 +133,20 @@ export const longPressCommand: RuntimeCommand<
     durationMs,
   });
   const formattedBackendResult = toBackendResult(backendResult);
-  return await applyPostActionObservation(
+  const observed = await applyPostActionObservation(
     runtime,
     options,
     resolved,
     {
       ...resolved,
-      ...describeTapBesideFloatingBar([resolved]),
       ...(durationMs !== undefined ? { durationMs } : {}),
       ...(formattedBackendResult ? { backendResult: formattedBackendResult } : {}),
       ...successText(`Long pressed (${point.x}, ${point.y})`),
     },
     observation,
   );
+  // After the observation: a changed screen drops the disabled hint, and the bar can be what changed it.
+  return { ...observed, ...describeTapBesideFloatingBar([observed]) };
 };
 
 export const hoverCommand: RuntimeCommand<HoverCommandOptions, HoverCommandResult> = async (

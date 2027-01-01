@@ -40,10 +40,11 @@ import {
  * the non-hittable annotation is returned for the fast-path result.
  *
  * Zero extra round trips by construction on the accept path: no session, no
- * stored snapshot, an unresolvable/invalid ref, or a node without a usable
- * rect all make the preflight a no-op and the fast path proceeds exactly as
- * before. Promotion to a hittable ancestor stays a runtime-path behavior —
- * the preflight never changes which element the backend acts on. Exception:
+ * stored snapshot, or an unresolvable/invalid ref makes the preflight a no-op,
+ * and the fast path proceeds exactly as before. A node without a usable rect
+ * skips the guards, but its annotation is still returned. Promotion to a
+ * hittable ancestor stays a runtime-path behavior — the preflight never
+ * changes which element the backend acts on. Exception:
  * a would-be off-screen refusal may spend one extra iOS runner round trip
  * (#1542's double-check) before erroring — cost only on the path that was
  * about to fail anyway.

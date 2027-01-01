@@ -211,17 +211,18 @@ async function tapCommand(
     throw error;
   }
   const formattedBackendResult = toBackendResult(backendResult);
-  return await applyPostActionObservation(
+  const observed = await applyPostActionObservation(
     runtime,
     options,
     atRest,
     {
       ...atRest,
-      ...describeTapBesideFloatingBar([atRest], options.jitterPx),
       ...(formattedBackendResult ? { backendResult: formattedBackendResult } : {}),
     },
     observation,
   );
+  // After the observation: a changed screen drops the disabled hint, and the bar can be what changed it.
+  return { ...observed, ...describeTapBesideFloatingBar([observed], options.jitterPx) };
 }
 
 /** Maestro replay taps the middle of what it resolved, so it keeps the point of a hold. */
@@ -402,7 +403,7 @@ async function maybeTapRefTarget(
   // ADR 0011 native-ref preflight: the shared occlusion/offscreen guards run
   // against the stored session snapshot node before the backend call (a
   // backend fast path can silently "succeed", so errors must be raised here).
-  // No snapshot / no usable rect → no-op; never adds a capture round trip.
+  // No snapshot / no usable rect → no guards; never adds a capture round trip.
   const { tapTarget } = runtime.backend;
   return await dispatchNativeRefInteraction(
     runtime,

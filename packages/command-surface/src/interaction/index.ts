@@ -386,7 +386,9 @@ export const INTERACTION_COMMAND_OUTPUT_SCHEMAS = {
       targetHittable: booleanSchema(
         'false when the element a mutating find action touched reports hittable: false.',
       ),
-      hint: stringSchema('Recovery hint that accompanies targetHittable: false.'),
+      hint: stringSchema(
+        'Recovery hint for targetHittable: false or warningReason: target_disabled.',
+      ),
       warning: stringSchema(),
       warningReason: touchWarningReasonSchema,
       warnings: stringArraySchema('Sentences about the screen the command read.'),
